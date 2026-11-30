@@ -21415,10 +21415,50 @@ paths:
                     instance: payload
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        422:
+          description: 'Mandatory field of the e-shop would be emptied / delivery address inconsistent'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-request-data
+                    message: 'Field "billingAddress.companyId" is required in this eshop.'
+                    instance: payload
+                  -
+                    errorCode: invalid-request-data
+                    message: 'Field "deliveryAddress" must be set when "addressesEqual" is false.'
+                    instance: payload
+                  -
+                    errorCode: invalid-request-data
+                    message: 'Delivery address must be empty but field "street" is set.'
+                    instance: payload
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'Order head change'
       operationId: updateOrderHead
       description: |-
         You can change basic info (head) of order with this method.
+
+        Mandatory fields configured in the e-shop are validated against the order
+        state after the update. When the e-shop does not require company
+        information for every order, you can turn a company order into a private
+        customer one by sending `billingAddress.company`, `billingAddress.companyId`
+        and `billingAddress.vatId` as `null` in one request, even if some of them
+        are configured as mandatory. Clearing only one of them while another stays
+        filled is still rejected with 422.
 
         **Please note following rules**
 
