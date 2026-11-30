@@ -52472,6 +52472,140 @@ components:
           description: 'TAX identification number. For Czech address, taxId is same as vatId. (can be `null`)'
           examples:
             - CZ289324675
+    billingAddressWithPeppolId:
+      type: object
+      additionalProperties: false
+      required:
+        - company
+        - fullName
+        - street
+        - houseNumber
+        - city
+        - district
+        - additional
+        - zip
+        - countryCode
+        - regionName
+        - regionShortcut
+        - companyId
+        - taxId
+        - vatId
+        - peppolEndpointId
+      properties:
+        company:
+          type:
+            - string
+            - 'null'
+          description: "name of purchaser''s company (or `null`)"
+          examples:
+            - 'Shoptet s.r.o.'
+        fullName:
+          type:
+            - string
+            - 'null'
+          description: 'name of purchaser (or `null`)'
+          examples:
+            - 'John Doe'
+        street:
+          type:
+            - string
+            - 'null'
+          description: 'street of purchaser (or `null`)'
+          examples:
+            - French
+        houseNumber:
+          type:
+            - string
+            - 'null'
+          description: 'street number (or `null`)'
+          examples:
+            - '123'
+        city:
+          type:
+            - string
+            - 'null'
+          description: 'city/town (village) (or `null`)'
+          examples:
+            - 'Praha 2'
+        district:
+          type:
+            - string
+            - 'null'
+          description: 'county (or `null`)'
+          examples:
+            - 'Praha 2'
+        additional:
+          type:
+            - string
+            - 'null'
+          description: 'additional address information (or `null`)'
+          examples:
+            - '4. floor'
+        zip:
+          type:
+            - string
+            - 'null'
+          description: 'ZIP or postal code (or `null`)'
+          examples:
+            - '120 00'
+        countryCode:
+          type:
+            - string
+            - 'null'
+          description: 'two-character ISO 3166-1 alpha-2 country code (or `null`)'
+          examples:
+            - CZ
+        regionName:
+          type:
+            - string
+            - 'null'
+          description: 'region name (or `null`)'
+          examples:
+            - 'Capital city'
+        regionShortcut:
+          type:
+            - string
+            - 'null'
+          description: 'region abbreviation (or `null`)'
+          examples:
+            - CC
+        companyId:
+          type:
+            - string
+            - 'null'
+          description: 'Company registration number. (can be `null`)'
+          examples:
+            - '12345678'
+        vatId:
+          type:
+            - string
+            - 'null'
+          description: 'VAT identification number. (can be `null`)'
+          examples:
+            - CZ289324675
+        vatIdValidationStatus:
+          enum:
+            - unverified
+            - verified
+            - waiting
+            - null
+          description: 'Info, whether VAT ID has been verified, enum [`unverified`, `verified`, `waiting`]'
+          examples:
+            - verified
+        taxId:
+          type:
+            - string
+            - 'null'
+          description: 'TAX identification number. For Czech address, taxId is same as vatId. (can be `null`)'
+          examples:
+            - CZ289324675
+        peppolEndpointId:
+          type:
+            - string
+            - 'null'
+          description: "Buyer's Peppol ID (`scheme:value`), the buyer's electronic address for e-invoices, as stored on the document. Billing data like `vatId`, not a sending status: it is returned whether or not the document was sent, also with the module `peppol` off, and may differ from the ID a sent e-invoice went to. For a Slovak buyer it is `0245:` + DIČ. Read-only. (can be `null`)"
+          examples:
+            - '0245:2020202020'
     billingAddressCustomer:
       type: object
       additionalProperties: false
@@ -57677,6 +57811,7 @@ components:
         - billCountryCode
         - billRegionName
         - billRegionShortcut
+        - billPeppolEndpointId
         - vatId
         - taxId
         - companyId
@@ -57830,6 +57965,13 @@ components:
           description: 'region abbreviation on the bil (can be `null`)'
           examples:
             - CC
+        billPeppolEndpointId:
+          type:
+            - string
+            - 'null'
+          description: "Buyer's Peppol ID (`scheme:value`), the buyer's electronic address for e-invoices, as stored on the document. Billing data like `vatId`, not a sending status: it is returned whether or not the document was sent, also with the module `peppol` off, and may differ from the ID a sent e-invoice went to. For a Slovak buyer it is `0245:` + DIČ. Read-only. (can be `null`)"
+          examples:
+            - '0245:2020202020'
         vatId:
           type:
             - string
@@ -60504,7 +60646,7 @@ components:
           $ref: '#/components/schemas/typeDateTimeNullable'
           description: 'date of last change, in ISO 8601 format'
         billingAddress:
-          $ref: '#/components/schemas/billingAddress'
+          $ref: '#/components/schemas/billingAddressWithPeppolId'
           description: 'invoicing address'
         deliveryAddress:
           $ref: '#/components/schemas/address'
@@ -60639,7 +60781,7 @@ components:
             -
               type: 'null'
         billingAddress:
-          $ref: '#/components/schemas/billingAddress'
+          $ref: '#/components/schemas/billingAddressWithPeppolId'
           description: 'invoicing address'
         deliveryAddress:
           $ref: '#/components/schemas/address'
@@ -60776,7 +60918,7 @@ components:
             -
               type: 'null'
         billingAddress:
-          $ref: '#/components/schemas/billingAddress'
+          $ref: '#/components/schemas/billingAddressWithPeppolId'
           description: 'invoicing address'
         deliveryAddress:
           $ref: '#/components/schemas/address'
@@ -60910,7 +61052,7 @@ components:
             -
               type: 'null'
         billingAddress:
-          $ref: '#/components/schemas/billingAddress'
+          $ref: '#/components/schemas/billingAddressWithPeppolId'
           description: 'invoicing address'
         deliveryAddress:
           $ref: '#/components/schemas/address'
