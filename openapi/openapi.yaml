@@ -31185,11 +31185,319 @@ paths:
           schema:
             type: string
         -
+          name: id
+          in: query
+          description: |-
+            filtering according to EET record identifier, e.g. the `recordId`
+            returned when a receipt is registered. Optional.
+          example: 1024
+          schema:
+            type: integer
+        -
+          name: invoiceCode
+          in: query
+          description: |-
+            filtering according to invoice code, exact match. An unknown code
+            returns an empty list. Optional.
+          example: '2026200011'
+          schema:
+            type: string
+        -
+          name: creditNoteCode
+          in: query
+          description: |-
+            filtering according to credit note code, exact match. An unknown code
+            returns an empty list. Optional.
+          example: '2026300099'
+          schema:
+            type: string
+        -
           $ref: '#/components/parameters/DefaultItemsPerPageParameter'
         -
           $ref: '#/components/parameters/DefaultPageParameter'
         -
           $ref: '#/components/parameters/DefaultContentType'
+  '/api/eet/records/{documentType}/{code}':
+    post:
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - recordId
+                    properties:
+                      recordId:
+                        type: integer
+                        description: 'EET record identifier; follow the result through GET /api/eet/records?id={recordId}'
+                        examples:
+                          - 1024
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+                required:
+                  - data
+                  - errors
+                  - metadata
+                additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                documentExcluded:
+                  summary: 'The document or its order is excluded from EET'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: eet-document-excluded
+                        message: 'Document "2026000017" or its order is excluded from EET.'
+                        instance: '2026000017'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                receiptedAtInFuture:
+                  summary: 'The receiptedAt is in the future'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: eet-invalid-receipt-value
+                        message: 'The "receiptedAt" value must not be in the future.'
+                        instance: data.receiptedAt
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                documentValueOutsideEetFormat:
+                  summary: "The document's amount is zero or out of range, its currency has no rate to CZK, or another value does not fit the EET format"
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: eet-invalid-receipt-value
+                        message: 'The amount of document "2026000017" cannot be registered in EET, it is zero or out of range.'
+                        instance: '2026000017'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                missingModule:
+                  summary: 'The eetV2 module is not active'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: missing-module
+                        message: 'Method requires active eetV2 module in eshop.'
+                        instance: eetV2
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                evidenceDisabled:
+                  summary: 'The EET evidence is switched off in the e-shop settings'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: eet-evidence-disabled
+                        message: 'EET evidence is disabled in eshop.'
+                        instance: eet
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        404:
+          description: 'Not Found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                documentNotFound:
+                  summary: 'The document does not exist'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: order-not-found
+                        message: 'Order "2026000017" not found.'
+                        instance: '2026000017'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                evidenceUnitNotFound:
+                  summary: 'The evidence unit does not exist or is deactivated'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: eet-evidence-unit-not-found
+                        message: 'EET evidence unit with id "3" not found or deactivated.'
+                        instance: data.evidenceUnitId
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        409:
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                    description: '`recordId` of the existing record when the payment is already registered, otherwise null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                evidenceUnitNotReady:
+                  summary: 'The evidence unit has no certificate and the taxpayer is not confirmed'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: eet-evidence-unit-not-ready
+                        message: 'EET evidence unit with id "3" has no certificate and the taxpayer is not confirmed.'
+                        instance: data.evidenceUnitId
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                alreadyRegistered:
+                  summary: 'The document already has a receipt in any state, including rejected or failed; data carries that record'
+                  value:
+                    data:
+                      recordId: 1024
+                    errors:
+                      -
+                        errorCode: eet-record-already-registered
+                        message: 'EET record for this document already exists (id "1024").'
+                        instance: data
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        422:
+          description: 'Unprocessable Entity'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                invalidRequestData:
+                  summary: 'The request body does not match the schema'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invalid-request-data
+                        message: 'The property receiptedAt is required'
+                        instance: data.receiptedAt
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                invalidDocumentType:
+                  summary: 'The documentType in the URL is not supported'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: eet-document-type-invalid
+                        message: 'Invalid document type "proforma-invoices" given. Valid values are "orders, invoices, credit-notes".'
+                        instance: documentType
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+      summary: 'Register EET receipt for a document'
+      operationId: registerEetRecordForDocument
+      description: |-
+        Reports an in-person payment of an existing order, invoice or credit note to the EET evidence (sales registration). The amount always comes from the document; a credit note keeps its own amount, so a refund is a negative receipt. Documents in other currencies are converted to CZK at the e-shop's exchange rate.
+
+        Send the order or its invoice, never both: each is evidenced on its own, so sending both reports the sale twice. For a partial prepayment send the invoice, because an order receipt always covers the whole order. Send a credit note only for a refund paid out in person.
+
+        The record is registered asynchronously and stays `pending` until the tax administration answers. Follow the result through `GET /api/eet/records?id={recordId}`; the returned `recordId` is also the handle for later operations on the record. Each document gets one receipt: repeating the request, even with another `receiptedAt`, returns `409` with the existing `recordId`. An order gets a new receipt only after a credit note receipt cancelled the previous one.
+
+        A `409` returns the document's existing record whatever its state, including `rejected` and `failed`; a new request never replaces it. Check the record's `state` through `GET /api/eet/records?id={recordId}`. Shoptet retries temporary failures by itself, and a record sent again keeps its `recordId`.
+
+        The endpoint requires the active `eetV2` module and the EET evidence switched on in the e-shop.
+      tags:
+        - EET
+      parameters:
+        -
+          name: documentType
+          in: path
+          description: 'Type of the document the payment belongs to'
+          required: true
+          example: orders
+          schema:
+            type: string
+            enum:
+              - orders
+              - invoices
+              - credit-notes
+        -
+          name: code
+          in: path
+          description: 'Document code'
+          required: true
+          example: '2026000017'
+          schema:
+            type: string
+        -
+          $ref: '#/components/parameters/DefaultContentType'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - data
+              properties:
+                data:
+                  $ref: '#/components/schemas/eetRecordRegistration'
   /api/delivery-notes:
     get:
       responses:
@@ -61562,6 +61870,32 @@ components:
             validTo:
               $ref: '#/components/schemas/typeDateTime'
               description: 'end of the certificate validity, in ISO 8601 format'
+    eetRecordRegistration:
+      title: 'EET receipt registration'
+      type: object
+      additionalProperties: false
+      required:
+        - receiptedAt
+        - evidenceUnitId
+        - deviceId
+      properties:
+        receiptedAt:
+          $ref: '#/components/schemas/typeDateTime'
+          description: 'date and time of the payment'
+          examples:
+            - '2026-11-10T14:32:00+0100'
+        evidenceUnitId:
+          type: integer
+          minimum: 1
+          description: 'EET evidence unit identifier, see the EET evidence units list'
+          examples:
+            - 3
+        deviceId:
+          type: string
+          pattern: '^[0-9a-zA-Z.,:;/#\-_ ]{1,20}$'
+          description: 'identifier of the cash desk the payment was taken on, unique within the evidence unit; 1 to 20 characters from 0-9 a-z A-Z . , : ; / # - _ and space'
+          examples:
+            - POKLADNA01
     abandonedCartSnapshot:
       title: 'Abandoned cart'
       x-tags:
