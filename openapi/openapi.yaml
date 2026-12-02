@@ -27423,6 +27423,30 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -27566,6 +27590,14 @@ paths:
                       examples:
                         - 'Payment for order 2015000001'
       parameters:
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra): none of them is queued for sending over Peppol, and an invoice the call issues automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. `true` on a shop without the module `peppol` returns 403.'
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
   '/api/proof-payments/{code}':
@@ -28186,6 +28218,30 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -28248,6 +28304,14 @@ paths:
           example: '2015000001'
           schema:
             type: string
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra): none of them is queued for sending over Peppol, and an invoice the call issues automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. `true` on a shop without the module `peppol` returns 403.'
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
   '/api/proof-payments/proforma-invoice/{code}':
@@ -28347,6 +28411,30 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -28413,6 +28501,14 @@ paths:
           example: '2015000170'
           schema:
             type: string
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra): none of them is queued for sending over Peppol, and an invoice the call issues automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. `true` on a shop without the module `peppol` returns 403.'
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
   '/api/proof-payments/{code}/document-settings':
@@ -37623,6 +37719,30 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -37706,6 +37826,14 @@ paths:
           name: suppressEmailSending
           in: query
           description: 'suppress sending the linked information e-mails.'
+          example: true
+          schema:
+            type: boolean
+            default: false
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra): none of them is queued for sending over Peppol, and an invoice the call issues automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. `true` on a shop without the module `peppol` returns 403.'
           example: true
           schema:
             type: boolean
