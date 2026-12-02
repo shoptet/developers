@@ -8734,6 +8734,10 @@ paths:
                       Parent category with guid
                       "5c498fb7-70ac-11e9-9208-08002774f818" not found.
                     instance: data.parentGuid
+                  -
+                    errorCode: invalid-request-data
+                    message: 'Category does not exist in language "en".'
+                    instance: language
         423:
           description: Locked
           content:
