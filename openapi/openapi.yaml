@@ -60982,6 +60982,7 @@ components:
         - creationTime
         - customerGroup
         - priceList
+        - salesChannelGuid
         - remark
         - priceRatio
         - birthDate
@@ -61035,6 +61036,9 @@ components:
             -
               type: 'null'
           description: 'inclusion into the price list'
+        salesChannelGuid:
+          $ref: '#/components/schemas/typeGuidNullable'
+          description: "GUID of the customer's primary online store (sales channel of type `market`), `null` if the customer has none."
         remark:
           type:
             - string
@@ -61179,6 +61183,11 @@ components:
           description: 'Price list identifier'
           examples:
             - 1
+        salesChannelGuid:
+          $ref: '#/components/schemas/typeGuidNullable'
+          description: "GUID of the customer's primary online store (sales channel of type `market`). Optional. If omitted, the shop's primary online store is used. `null` creates the customer without an online store. Sales channels of other types are not supported."
+          examples:
+            - b57f91bb-e920-11e0-baa3-7dc668b75ca8
         billingAddress:
           $ref: '#/components/schemas/billingAddressCustomer'
           description: 'billing address'
