@@ -18319,6 +18319,17 @@ paths:
                         type: array
                         items:
                           type: object
+                          required:
+                            - guid
+                            - orderCode
+                            - referenceId
+                            - paymentReference
+                            - carrierAddress
+                            - status
+                            - shipmentType
+                            - serviceCode
+                            - customer
+                            - packages
                           properties:
                             guid:
                               $ref: '#/components/schemas/typeGuid'
@@ -18327,7 +18338,21 @@ paths:
                               type:
                                 - string
                                 - 'null'
-                              description: 'Order code'
+                              description: 'Order code. Null for a shipment without an order.'
+                              examples:
+                                - '2024000008'
+                            referenceId:
+                              type:
+                                - string
+                                - 'null'
+                              description: 'Shipment reference. For a shipment created from an order it is the order code.'
+                              examples:
+                                - '2024000008'
+                            paymentReference:
+                              type:
+                                - string
+                                - 'null'
+                              description: 'Payment reference. For a shipment created from an order it is the digits of the order code, null when the code has none.'
                               examples:
                                 - '2024000008'
                             sender:
@@ -18682,6 +18707,9 @@ paths:
                     additionalProperties: false
                     required:
                       - guid
+                      - orderCode
+                      - referenceId
+                      - paymentReference
                       - carrierAddress
                       - status
                       - shipmentType
@@ -18696,7 +18724,21 @@ paths:
                         type:
                           - string
                           - 'null'
-                        description: 'Order code'
+                        description: 'Order code. Null for a shipment without an order.'
+                        examples:
+                          - '2024000008'
+                      referenceId:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'Shipment reference. For a shipment created from an order it is the order code.'
+                        examples:
+                          - '2024000008'
+                      paymentReference:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'Payment reference. For a shipment created from an order it is the digits of the order code, null when the code has none.'
                         examples:
                           - '2024000008'
                       sender:
