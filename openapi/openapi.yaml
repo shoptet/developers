@@ -34533,6 +34533,7 @@ paths:
                             - billCompany
                             - billFullName
                             - changeTime
+                            - salesChannelGuid
                             - adminUrl
                           properties:
                             guid:
@@ -34558,6 +34559,9 @@ paths:
                               description: 'full name of the customer (can be `null`)'
                               examples:
                                 - 'George Manak'
+                            salesChannelGuid:
+                              $ref: '#/components/schemas/typeGuidNullable'
+                              description: "GUID of the customer's primary online store (sales channel of type `online_store`), `null` if the customer has none."
                             adminUrl:
                               type: string
                               description: 'link to the customer details in administration'
@@ -34574,6 +34578,78 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-parameter
+                    message: 'Missing value for parameter "salesChannelGuid".'
+                    instance: salesChannelGuid
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        404:
+          description: 'Not Found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: sales-channel-not-found
+                    message: 'Sales channel with GUID "aaaaaaaa-0979-71fb-85ce-e483c61d391b" not found.'
+                    instance: salesChannelGuid
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        422:
+          description: 'Unprocessable Entity'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: sales-channel-guid-invalid
+                    message: 'Sales channel GUID "invalid-guid" is not valid.'
+                    instance: salesChannelGuid
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'List of customers'
       operationId: getListOfCustomers
       description: 'Listing of customers. Supports the [Paging](#section/basic-principles/paging).'
@@ -34622,6 +34698,15 @@ paths:
           in: query
           description: 'filtering customers changed before date'
           example: '2018-12-31T00:00:00+0100'
+          schema:
+            type: string
+        -
+          name: salesChannelGuid
+          in: query
+          description: |-
+            filtering customers by their primary online store (GUID of a sales channel of type `online_store`).
+            An existing sales channel of another type returns no customers; an unknown GUID returns `404`.
+          example: 01efbfbd-7532-773d-7043-efbfbdefbfbd
           schema:
             type: string
         -
@@ -35070,15 +35155,28 @@ paths:
                     $ref: '#/components/schemas/Errors'
                   metadata:
                     $ref: '#/components/schemas/Metadata'
-              example:
-                data: null
-                errors:
-                  -
-                    errorCode: customer-address-limit-exceeded
-                    message: 'Maximum number of addresses for the customer has been exceeded.'
-                    instance: payload
-                metadata:
-                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+              examples:
+                'Address limit exceeded':
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: customer-address-limit-exceeded
+                        message: 'Maximum number of addresses for the customer has been exceeded.'
+                        instance: payload
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                'Unknown online store':
+                  description: 'The `salesChannelGuid` does not exist, is deleted, or belongs to a sales channel that is not of type `online_store`.'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invalid-request-data
+                        message: 'Invalid salesChannelGuid value "01efbfbd-efbf-bdd0-b373-efbfbdefbfbd". Online store not found.'
+                        instance: data.salesChannelGuid
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'Update of customer'
       operationId: updateCustomer
       description: ''
@@ -35144,6 +35242,11 @@ paths:
                       description: 'Price list identifier'
                       examples:
                         - 1
+                    salesChannelGuid:
+                      $ref: '#/components/schemas/typeGuidNullable'
+                      description: "GUID of the customer's primary online store (sales channel of type `online_store`). Optional. If omitted, the stored value is kept. `null` removes the online store from the customer. Sales channels of other types are not supported."
+                      examples:
+                        - b57f91bb-e920-11e0-baa3-7dc668b75ca8
                     billingAddress:
                       $ref: '#/components/schemas/billingAddressCustomer'
                       description: 'billing address'
@@ -61038,7 +61141,7 @@ components:
           description: 'inclusion into the price list'
         salesChannelGuid:
           $ref: '#/components/schemas/typeGuidNullable'
-          description: "GUID of the customer's primary online store (sales channel of type `market`), `null` if the customer has none."
+          description: "GUID of the customer's primary online store (sales channel of type `online_store`), `null` if the customer has none."
         remark:
           type:
             - string
@@ -61185,7 +61288,7 @@ components:
             - 1
         salesChannelGuid:
           $ref: '#/components/schemas/typeGuidNullable'
-          description: "GUID of the customer's primary online store (sales channel of type `market`). Optional. If omitted, the shop's primary online store is used. `null` creates the customer without an online store. Sales channels of other types are not supported."
+          description: "GUID of the customer's primary online store (sales channel of type `online_store`). Optional. If omitted, the shop's primary online store is used. `null` creates the customer without an online store. Sales channels of other types are not supported."
           examples:
             - b57f91bb-e920-11e0-baa3-7dc668b75ca8
         billingAddress:
