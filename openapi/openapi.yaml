@@ -38985,7 +38985,7 @@ paths:
                                 - 'null'
                               description: 'package trace link pattern'
                               examples:
-                                - 'http://www.ppl.cz/main2.aspx?cls=Package&idSearch=#PACKAGE_NUMBER#'
+                                - 'https://www.ppl.cz/?form=track-and-trace&shipmentId=#PACKAGE_NUMBER#'
                             visible:
                               type: boolean
                               description: "Is the shipping method visible? Relative to the requested sales channel — or, when none is given, any of the project's delivery-linkable channels. A channel that is not delivery-linkable (e.g. in-store, marketplace) always yields false, even when passed explicitly."
@@ -39200,7 +39200,7 @@ paths:
                           - 'null'
                         description: 'package trace link pattern. Read-only — it comes from the carrier codebook and cannot be set per shipping method.'
                         examples:
-                          - 'http://www.ppl.cz/main2.aspx?cls=Package&idSearch=#PACKAGE_NUMBER#'
+                          - 'https://www.ppl.cz/?form=track-and-trace&shipmentId=#PACKAGE_NUMBER#'
                       visible:
                         type: boolean
                         description: "Is the shipping method visible? Relative to the requested sales channel — or, when none is given, any of the project's delivery-linkable channels. A channel that is not delivery-linkable (e.g. in-store, marketplace) always yields false, even when passed explicitly."
@@ -39765,7 +39765,7 @@ paths:
                           - 'null'
                         description: 'package trace link pattern'
                         examples:
-                          - 'http://www.ppl.cz/main2.aspx?cls=Package&idSearch=#PACKAGE_NUMBER#'
+                          - 'https://www.ppl.cz/?form=track-and-trace&shipmentId=#PACKAGE_NUMBER#'
                       visible:
                         type: boolean
                         description: "Is the shipping method visible? Relative to the requested sales channel — or, when none is given, any of the project's delivery-linkable channels. A channel that is not delivery-linkable (e.g. in-store, marketplace) always yields false, even when passed explicitly."
@@ -40060,7 +40060,7 @@ paths:
                           - 'null'
                         description: 'package trace link pattern'
                         examples:
-                          - 'http://www.ppl.cz/main2.aspx?cls=Package&idSearch=#PACKAGE_NUMBER#'
+                          - 'https://www.ppl.cz/?form=track-and-trace&shipmentId=#PACKAGE_NUMBER#'
                       visible:
                         type: boolean
                         description: "Is the shipping method visible? Relative to the requested sales channel — or, when none is given, any of the project's delivery-linkable channels. A channel that is not delivery-linkable (e.g. in-store, marketplace) always yields false, even when passed explicitly."
@@ -60179,7 +60179,7 @@ components:
                 - 'null'
               description: 'package trace link (can be `null`)'
               examples:
-                - 'http://www.ppl.cz/main2.aspx?cls=Package&idSearch=DR123456'
+                - 'https://www.ppl.cz/?form=track-and-trace&shipmentId=DR123456'
             additionalFields:
               type: array
               description: 'can contain up to six additional fields, which can be freely used by e-shop for its individual needs.'
