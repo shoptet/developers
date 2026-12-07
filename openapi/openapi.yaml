@@ -18961,6 +18961,54 @@ paths:
       responses:
         202:
           description: Accepted
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -19017,6 +19065,14 @@ paths:
           example: 93bc0dbe-7481-11e8-8216-002590dad85e
           schema:
             type: string
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra). The call moves the shipment to `cancel_requested`, or to `deleted` when it has no tracking number. When the shipment status automation maps that status to an order status that issues documents (for example a credit note), none of them is queued for sending over Peppol, and an invoice issued automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. A later `canceled` reported by the carrier comes through another call and is not covered. `true` on a shop without the module `peppol` returns 403.'
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
   '/api/shipments/order/{code}/shipping-options':
@@ -19493,6 +19549,54 @@ paths:
       responses:
         202:
           description: Accepted
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -19545,6 +19649,14 @@ paths:
           example: '110'
           schema:
             type: string
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra). Documents are created when the shipment status automation moves an order of a closed shipment to a status that issues them: none of them is queued for sending over Peppol, and an invoice issued automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. `true` on a shop without the module `peppol` returns 403.'
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
   /api/orders:
@@ -20001,6 +20113,10 @@ paths:
                     errorCode: invalid-request-data
                     message: 'Can not create order. Too many duplicate order numbers.'
                     instance: integration-call
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         403:
@@ -20029,6 +20145,10 @@ paths:
                     errorCode: missing-module
                     message: 'Module "Sales channel" is not active.'
                     instance: salesChannel
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
@@ -20438,6 +20558,14 @@ paths:
           name: suppressHistoricalShippingChecking
           in: query
           description: 'set the flag that `shippingGuid` can be `null`'
+          example: true
+          schema:
+            type: boolean
+            default: false
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: "Do not send the documents this call creates as e-invoices (e-Faktúra): none of them is queued for sending over Peppol, and an invoice the new order's status issues automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. Unlike `suppressDocumentGeneration`, the documents are still created; a later status change follows its own call. `true` on a shop without the module `peppol` returns 403."
           example: true
           schema:
             type: boolean
@@ -21008,6 +21136,34 @@ paths:
                     errorCode: invalid-request-data
                     message: 'Orders with codes 2017000040, 2017000041, 2017000042, 2017000043, 2017000044, 2017000045 do not exist. Skipped.'
                     instance: data.orderCodes
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         409:
@@ -21123,6 +21279,14 @@ paths:
           example: true
           schema:
             type: boolean
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra): none of them is queued for sending over Peppol, and an invoice the call issues automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. Unlike `suppressDocumentGeneration`, the documents are still created. It applies to every order of the request. `true` on a shop without the module `peppol` returns 403 and no order changes.'
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
       requestBody:
@@ -22183,8 +22347,32 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         403:
-          description: 'Consumption tax module is not enabled'
+          description: 'A required module is not enabled'
           content:
             application/json:
               schema:
@@ -22205,6 +22393,10 @@ paths:
                     errorCode: missing-module
                     message: 'It requires active consumptionTax module in eshop when "consumptionTax" is present in order items data.'
                     instance: consumptionTax
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
@@ -22319,6 +22511,14 @@ paths:
           name: suppressProductGuidCheck
           in: query
           description: 'suppress the product existence check per GUID'
+          example: true
+          schema:
+            type: boolean
+            default: false
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra). Documents are created when the update completes the order and the order moves to its completed status: none of them is queued for sending over Peppol, and an invoice issued automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. `true` on a shop without the module `peppol` returns 403.'
           example: true
           schema:
             type: boolean
@@ -23737,6 +23937,54 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -23893,6 +24141,14 @@ paths:
             type: boolean
             default: false
         -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the documents this call creates as e-invoices (e-Faktúra): none of them is queued for sending over Peppol, and an invoice the call issues automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. Unlike `suppressDocumentGeneration`, the documents are still created. `true` on a shop without the module `peppol` returns 403.'
+          example: true
+          schema:
+            type: boolean
+            default: false
+        -
           $ref: '#/components/parameters/DefaultContentType'
       requestBody:
         content:
@@ -23951,6 +24207,54 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -24017,6 +24321,14 @@ paths:
           example: 'notes,images,shippingDetails,stockLocation,productFlags'
           schema:
             type: string
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: "Do not send the documents this call creates as e-invoices (e-Faktúra): when the copy's status issues documents, none of them is queued for sending over Peppol, and an invoice issued automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. `true` on a shop without the module `peppol` returns 403."
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
       description: |-
@@ -24620,6 +24932,54 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -24739,6 +25099,15 @@ paths:
         The asynchronous job processes the JSONL file row by row and tries to validate and save the data. If there is any error, the row is skipped and the error is logged, but it does not stop the processing of other rows. In the log, every order is identified by its position in the file (starting from 1).
       tags:
         - Orders
+      parameters:
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: "Do not send the documents the batch creates as e-invoices (e-Faktúra). It applies to every order of the batch, unlike the `settings` of a row: none of their documents is queued for sending over Peppol, and an invoice an order's status issues automatically stays open instead of being closed for sending. The order history names each document that would otherwise have been sent or waited to be sent. `true` on a shop without the module `peppol` returns 403 and no job is created."
+          example: true
+          schema:
+            type: boolean
+            default: false
       requestBody:
         content:
           application/json:
@@ -25759,6 +26128,54 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         422:
           description: 'Unprocessable Entity'
           content:
@@ -25785,7 +26202,24 @@ paths:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'Invoice from order creation'
       operationId: createInvoiceFromOrder
-      description: 'Creating invoice from existing order.'
+      description: |-
+        Creating invoice from existing order.
+
+        **E-invoicing (e-Faktúra).** On a shop that sends e-invoices through
+        Shoptet (module `peppol`), an invoice whose buyer has a Peppol ID is
+        created closed and sent as an e-invoice right after it is created. An
+        invoice without the buyer's Peppol ID is created open and is not sent,
+        nor is one settled through the one-stop shop (OSS). While the e-shop
+        cannot send e-invoices yet (its Peppol registration is not complete), the
+        invoice is created closed and waits for the merchant to send it by hand:
+        nothing sends it later on its own. Sending is asynchronous, the response
+        does not wait for it. Create the invoice
+        complete in this call: what a later call changes on it is not reflected
+        in the e-invoice already sent. Every successful call with
+        `suppressExistenceCheck=true` creates a new invoice and sends it by the
+        rules above: after a timeout or an error, check whether the invoice was
+        created before calling again. Pass `suppressPeppolDispatch=true` to
+        create the invoice open and without sending it.
       tags:
         - Invoices
       parameters:
@@ -25803,6 +26237,14 @@ paths:
           description: |-
             suppress checking of existing invoices per order (allows multiple
             invoices per order)
+          example: true
+          schema:
+            type: boolean
+            default: false
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the invoice this call creates as an e-invoice (e-Faktúra): it is created open and is not queued for sending over Peppol. When it would otherwise have been sent or waited to be sent, the history of its order names it. `true` on a shop without the module `peppol` returns 403.'
           example: true
           schema:
             type: boolean
@@ -26061,9 +26503,74 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'Invoice from proforma invoice creation'
       operationId: createInvoiceFromProformaInvoice
-      description: 'Creating invoice from existing proforma invoice.'
+      description: |-
+        Creating invoice from existing proforma invoice.
+
+        **E-invoicing (e-Faktúra).** On a shop that sends e-invoices through
+        Shoptet (module `peppol`), an invoice whose buyer has a Peppol ID is
+        created closed and sent as an e-invoice right after it is created. An
+        invoice without the buyer's Peppol ID is created open and is not sent,
+        nor is one settled through the one-stop shop (OSS). While the e-shop
+        cannot send e-invoices yet (its Peppol registration is not complete), the
+        invoice is created closed and waits for the merchant to send it by hand:
+        nothing sends it later on its own. Sending is asynchronous, the response
+        does not wait for it. Create the invoice
+        complete in this call: what a later call changes on it is not reflected
+        in the e-invoice already sent. Every successful call with
+        `suppressExistenceCheck=true` creates a new invoice and sends it by the
+        rules above: after a timeout or an error, check whether the invoice was
+        created before calling again. Pass `suppressPeppolDispatch=true` to
+        create the invoice open and without sending it.
       tags:
         - Invoices
       parameters:
@@ -26081,6 +26588,14 @@ paths:
           description: |-
             suppress checking of existing invoices per order (allows multiple
             invoices per order)
+          example: true
+          schema:
+            type: boolean
+            default: false
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the invoice this call creates as an e-invoice (e-Faktúra): it is created open and is not queued for sending over Peppol. When it would otherwise have been sent or waited to be sent, the history of its order names it. `true` on a shop without the module `peppol` returns 403.'
           example: true
           schema:
             type: boolean
@@ -27469,6 +27984,30 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         403:
           description: Forbidden
           content:
@@ -28264,6 +28803,30 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         403:
           description: Forbidden
           content:
@@ -28457,6 +29020,30 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         403:
           description: Forbidden
           content:
@@ -29792,6 +30379,54 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         422:
           description: 'Unprocessable Entity'
           content:
@@ -29840,6 +30475,23 @@ paths:
         you want to add just some items from the invoice or different amount,
         use the parameter `items`. This parameter will allow you to generate
         credit note only with provided items.
+
+        **E-invoicing (e-Faktúra).** On a shop that sends e-invoices through
+        Shoptet (module `peppol`), a credit note whose buyer has a Peppol ID is
+        sent as an e-invoice right after it is created, also when its invoice was
+        not sent as one. A credit note without the buyer's Peppol ID is not sent.
+        While the e-shop cannot send e-invoices yet (its Peppol registration is
+        not complete), the credit note waits for the merchant to send it by hand:
+        nothing sends it later on its own. Sending is asynchronous, the response
+        does not wait for it. Create the credit note
+        complete in this call: a later change goes through, but it is not
+        reflected in the e-invoice already sent, and that is the caller's
+        responsibility. Every successful call creates a new credit note, also when
+        the invoice already has one, and sends it by the rules above: after a
+        timeout or an error, check whether the credit note was created before
+        calling again. A credit note to a cancelled invoice is not sent. Pass
+        `suppressPeppolDispatch=true` to create the credit note without sending
+        it.
       tags:
         - 'Credit notes'
       parameters:
@@ -29859,6 +30511,14 @@ paths:
           example: surchargeParameters
           schema:
             type: string
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the credit note this call creates as an e-invoice (e-Faktúra): it is not queued for sending over Peppol. When it would otherwise have been sent or waited to be sent, the history of its order names it. `true` on a shop without the module `peppol` returns 403.'
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
       requestBody:
@@ -29969,6 +30629,54 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: missing-module
+                    message: 'Parameter "suppressPeppolDispatch" requires active peppol module in eshop.'
+                    instance: peppol
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -30053,6 +30761,21 @@ paths:
         It will create a credit note from the given proof of payment. It will
         automatically take all proof of payment items and add them to the credit
         note.
+
+        **E-invoicing (e-Faktúra).** On a shop that sends e-invoices through
+        Shoptet (module `peppol`), a credit note whose buyer has a Peppol ID is
+        sent as an e-invoice right after it is created. A credit note without the
+        buyer's Peppol ID is not sent. While the e-shop cannot send e-invoices yet
+        (its Peppol registration is not complete), the credit note waits for the
+        merchant to send it by hand: nothing sends it later on its own. Sending is
+        asynchronous, the response does not wait for it. Create the credit note
+        complete in this call: a later change goes
+        through, but it is not reflected in the e-invoice already sent, and that
+        is the caller's responsibility. Every successful call creates a new credit
+        note, also when the proof of payment already has one, and sends it by the
+        rules above: after a timeout or an error, check whether the credit note
+        was created before calling again. Pass `suppressPeppolDispatch=true` to
+        create the credit note without sending it.
       tags:
         - 'Credit notes'
         - 'Proof payments'
@@ -30065,6 +30788,14 @@ paths:
           example: P-2014000004-01
           schema:
             type: string
+        -
+          name: suppressPeppolDispatch
+          in: query
+          description: 'Do not send the credit note this call creates as an e-invoice (e-Faktúra): it is not queued for sending over Peppol. When it would otherwise have been sent or waited to be sent, the history of its order names it. `true` on a shop without the module `peppol` returns 403.'
+          example: true
+          schema:
+            type: boolean
+            default: false
         -
           $ref: '#/components/parameters/DefaultContentType'
       requestBody:
@@ -38176,6 +38907,30 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "suppressPeppolDispatch" parameter. Only values "true", "false" are available'
+                    instance: suppressPeppolDispatch
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         403:
           description: Forbidden
           content:
