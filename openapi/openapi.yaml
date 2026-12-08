@@ -3,13 +3,6 @@ info:
   title: 'Shoptet API'
   version: VERSION_PLACEHOLDER
   description: |-
-    Created in cooperation with the Ministry of Industry and Trade of the Czech
-    Republic within the "The Country for the Future" programme.
-
-    <img src="https://www.mzv.cz/public/fe/30/dd/3705578_2234497__867990_sm.png"
-    />
-
-
     This documentation provides information about the interface for developers
     who would like to gain access to Shoptet
 
@@ -25850,6 +25843,9 @@ paths:
         Value                 | Section
         ---                   | ---
         `surchargeParameters` | Item surcharge parameters
+        `peppol`              | The invoice's e-invoice record (eFaktúra)
+
+        E-invoice record (`include=peppol`): whether Shoptet sent the invoice as an e-invoice through eFaktúra (Slovak e-invoicing over Peppol), how it ended, and the data to record it in your books. `null` when Shoptet has no e-invoice record for the invoice. The record is returned also when the module `peppol` is off, so that a sent invoice never reads as unsent; `include=allIncludeParameters` carries it too, also with the module off. Its state is refreshed from eFaktúra periodically (every few hours, sooner when eFaktúra reports a change), not in real time.
       tags:
         - Invoices
       parameters:
@@ -26080,6 +26076,9 @@ paths:
         Value | Section
         --------|------
         `surchargeParameters`| Item surcharge parameters
+        `peppol`| The invoice's e-invoice record (eFaktúra)
+
+        E-invoice record (`include=peppol`): whether Shoptet sent the invoice as an e-invoice through eFaktúra (Slovak e-invoicing over Peppol), how it ended, and the data to record it in your books. `null` when Shoptet has no e-invoice record for the invoice. The record is returned also when the module `peppol` is off, so that a sent invoice never reads as unsent; `include=allIncludeParameters` carries it too, also with the module off. Its state is refreshed from eFaktúra periodically (every few hours, sooner when eFaktúra reports a change), not in real time.
       tags:
         - Invoices
       parameters:
@@ -26763,6 +26762,7 @@ paths:
         Value | Section
         --------|------
         `surchargeParameters`| Item surcharge parameters
+        `peppol`| The invoice's e-invoice record (eFaktúra), the same object as on the invoice detail
       tags:
         - Invoices
       parameters:
@@ -26940,6 +26940,7 @@ paths:
         Value | Section
         --------|------
         `surchargeParameters`| Item surcharge parameters
+        `peppol`| The invoice's e-invoice record (eFaktúra), the same object as on the invoice detail
       tags:
         - Invoices
       parameters:
@@ -62591,6 +62592,121 @@ components:
             - boolean
             - 'null'
           description: 'flag, whether the invoice was paid. In addition to `true` a `false`, can also be `null`, if the payment status is unknown.'
+          examples:
+            - true
+        peppol:
+          description: "the invoice's e-invoice record (eFaktúra, Slovak e-invoicing over Peppol); sent only with `include=peppol`. `null` when Shoptet has no e-invoice record for the invoice: e.g. a consumer or foreign buyer, issued while the module `peppol` was off or sending was switched off, created by hand in administration, or the API call that created it suppressed sending. Returned also when the module `peppol` is off, so that a sent invoice never reads as unsent."
+          oneOf:
+            -
+              $ref: '#/components/schemas/peppolDocumentStatus'
+            -
+              type: 'null'
+    peppolDocumentStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - state
+        - senderEndpointId
+        - receiverEndpointId
+        - providerDocumentId
+        - messageId
+        - attempts
+        - sentAt
+        - deliveredAt
+        - stateChangedAt
+        - fixBy
+        - findings
+      properties:
+        state:
+          type: string
+          enum:
+            - waiting
+            - sending
+            - sent
+            - delivered
+            - rejected
+            - failed
+            - noBuyerTaxId
+          description: "where the e-invoice stands. `waiting`: issued while the e-shop could not send, only the merchant sends it, by hand; `sending`: queued, on its way, or a retry is due; `sent`: eFaktúra accepted it into the Peppol network; `delivered`: the buyer's access point confirmed delivery; `rejected`: eFaktúra or the network refused the content, the merchant must fix it; `failed`: Shoptet gave up retrying, the merchant must act; `noBuyerTaxId`: the buyer is a Slovak company without a tax ID (DIČ), so it has no Peppol ID and the invoice was not sent, once the merchant adds the tax ID it waits to be sent by hand. The state is refreshed periodically from eFaktúra, not in real time. New values may be added."
+          examples:
+            - delivered
+        senderEndpointId:
+          type:
+            - string
+            - 'null'
+          description: "the e-shop's Peppol ID the e-invoice is sent under; `null` when the e-shop had no Peppol ID yet when the invoice was recorded"
+          examples:
+            - '0245:2020202020'
+        receiverEndpointId:
+          type:
+            - string
+            - 'null'
+          description: "the buyer's Peppol ID the e-invoice was sent to; `null` while the buyer has no tax ID (`noBuyerTaxId`). Can differ from the buyer's Peppol ID on the document (`billingAddress.peppolEndpointId`, on proof payments `billPeppolEndpointId`) when the buyer's tax ID changed after sending."
+          examples:
+            - '0245:2021234567'
+        providerDocumentId:
+          type:
+            - string
+            - 'null'
+          description: 'id of the document at eFaktúra, once eFaktúra took it'
+          examples:
+            - 3f6d2c1e-8a4b-4c7d-9e2f-1a2b3c4d5e6f
+        messageId:
+          type:
+            - string
+            - 'null'
+          description: 'Peppol message id, once sent'
+          examples:
+            - b6c1e2a4-0f3d-4e8a-9b7c-5d2e1f0a3b4c@efaktura
+        attempts:
+          type: integer
+          description: 'number of attempts to send the e-invoice'
+          examples:
+            - 1
+        sentAt:
+          $ref: '#/components/schemas/typeDateTimeNullable'
+          description: 'when eFaktúra accepted the e-invoice into the Peppol network, in ISO 8601 format; `null` until then'
+        deliveredAt:
+          $ref: '#/components/schemas/typeDateTimeNullable'
+          description: "when the buyer's access point confirmed delivery, in ISO 8601 format; `null` until then"
+        stateChangedAt:
+          $ref: '#/components/schemas/typeDateTime'
+          description: 'when `state` or `attempts` last changed, in ISO 8601 format'
+        fixBy:
+          $ref: '#/components/schemas/typeDateNullable'
+          description: 'last day to fix and send the e-invoice; set only when `state` is `rejected` or `failed`'
+        findings:
+          type: array
+          description: 'validation findings of eFaktúra or the Peppol network; empty when there are none'
+          items:
+            $ref: '#/components/schemas/peppolFinding'
+    peppolFinding:
+      type: object
+      additionalProperties: false
+      required:
+        - rule
+        - field
+        - message
+        - isBlocking
+      properties:
+        rule:
+          type: string
+          description: 'the validation rule that failed; empty when the validator gave none'
+          examples:
+            - BR-S-08
+        field:
+          type: string
+          description: 'the e-invoice element the rule is about'
+          examples:
+            - 'cac:TaxTotal'
+        message:
+          type: string
+          description: 'message as the validator wrote it, in English'
+          examples:
+            - 'VAT category taxable amount does not match the sum of line amounts.'
+        isBlocking:
+          type: boolean
+          description: '`true` for an error that blocks sending, `false` for a warning'
           examples:
             - true
     pricelistDetail:
