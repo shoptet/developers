@@ -28239,7 +28239,16 @@ paths:
                     $ref: '#/components/schemas/Metadata'
       summary: 'Proof payment detail'
       operationId: getProofPaymentDetail
-      description: 'Additional information about one proof payment.'
+      description: |-
+        Additional information about one proof payment.
+
+        This endpoint has a section, which is only sent when requested in the `include` parameter (see [Section on demand](#section/basic-principles/section-on-demand)).
+
+        Value | Section
+        --------|------
+        `peppol`| The proof payment's e-invoice record (eFaktúra)
+
+        E-invoice record (`include=peppol`): whether Shoptet sent the proof payment as an e-invoice through eFaktúra (Slovak e-invoicing over Peppol), how it ended, and the data to record it in your books. `null` when Shoptet has no e-invoice record for the proof payment. The record is returned also when the module `peppol` is off, so that a sent proof payment never reads as unsent; `include=allIncludeParameters` carries it too, also with the module off. Its state is refreshed from eFaktúra periodically (every few hours, sooner when eFaktúra reports a change), not in real time.
       tags:
         - 'Proof payments'
       parameters:
@@ -28249,6 +28258,14 @@ paths:
           description: ''
           required: true
           example: P--2015000170-1
+          schema:
+            type: string
+        -
+          name: include
+          in: query
+          description: 'Sections to include'
+          required: false
+          example: peppol
           schema:
             type: string
         -
@@ -28638,10 +28655,27 @@ paths:
         One proof payment in response has the same format as proof payment detail response. See [Proof payment snapshot schema](/shoptet-api/openapi/snapshot/proofpaymentsnapshot) for more details.
 
 
+        This endpoint has a section, which is only sent when requested in the `include` parameter (see [Section on demand](#section/basic-principles/section-on-demand)).
+
+
+        Value                 | Section
+        ---                   | ---
+        `peppol`              | The proof payment's e-invoice record (eFaktúra).
+
+        E-invoice record (`include=peppol`): whether Shoptet sent the proof payment as an e-invoice through eFaktúra (Slovak e-invoicing over Peppol), how it ended, and the data to record it in your books. `null` when Shoptet has no e-invoice record for the proof payment. The record is returned also when the module `peppol` is off, so that a sent proof payment never reads as unsent; `include=allIncludeParameters` carries it too, also with the module off. Its state is refreshed from eFaktúra periodically (every few hours, sooner when eFaktúra reports a change), not in real time.
+
         Result file is compressed using GZIP.
       tags:
         - 'Proof payments'
       parameters:
+        -
+          name: include
+          in: query
+          description: 'Sections to include'
+          required: false
+          example: peppol
+          schema:
+            type: string
         -
           name: creationTimeFrom
           in: query
@@ -29823,6 +29857,9 @@ paths:
         Value                 | Section
         ---                   | ---
         `surchargeParameters` | Item surcharge parameters.
+        `peppol`              | The credit note's e-invoice record (eFaktúra).
+
+        E-invoice record (`include=peppol`): whether Shoptet sent the credit note as an e-invoice through eFaktúra (Slovak e-invoicing over Peppol), how it ended, and the data to record it in your books. `null` when Shoptet has no e-invoice record for the credit note. The record is returned also when the module `peppol` is off, so that a sent credit note never reads as unsent; `include=allIncludeParameters` carries it too, also with the module off. Its state is refreshed from eFaktúra periodically (every few hours, sooner when eFaktúra reports a change), not in real time.
 
         Result file is compressed using GZIP.
       tags:
@@ -30034,6 +30071,9 @@ paths:
         Value | Section
         --------|------
         `surchargeParameters`| Item surcharge parameters
+        `peppol`| The credit note's e-invoice record (eFaktúra)
+
+        E-invoice record (`include=peppol`): whether Shoptet sent the credit note as an e-invoice through eFaktúra (Slovak e-invoicing over Peppol), how it ended, and the data to record it in your books. `null` when Shoptet has no e-invoice record for the credit note. The record is returned also when the module `peppol` is off, so that a sent credit note never reads as unsent; `include=allIncludeParameters` carries it too, also with the module off. Its state is refreshed from eFaktúra periodically (every few hours, sooner when eFaktúra reports a change), not in real time.
       tags:
         - 'Credit notes'
       parameters:
@@ -30470,6 +30510,10 @@ paths:
         --------|------
 
         `surchargeParameters`| Item surcharge parameters
+
+        `peppol`| The created credit note's e-invoice record (eFaktúra), the same object as on the credit note detail.
+        The response is built right after the credit note is created, so the record shows its state at
+        that moment (for example `null` or `sending`), not the outcome; read the credit note detail later.
 
         It will create a credit note from the given invoice. It will
         automatically take all invoice items and add them to the credit note. If
@@ -59634,6 +59678,13 @@ components:
             - Normal
         invoicingExchangeRate:
           $ref: '#/components/schemas/typeExchangeRate'
+        peppol:
+          description: "the proof payment's e-invoice record (eFaktúra, Slovak e-invoicing over Peppol); sent only with `include=peppol` on the proof payment detail and snapshot. `null` when Shoptet has no e-invoice record for the proof payment: e.g. a consumer or foreign buyer, issued while the module `peppol` was off or sending was switched off, created by hand in administration, or the API call that created it suppressed sending. Returned also when the module `peppol` is off, so that a sent proof payment never reads as unsent."
+          oneOf:
+            -
+              $ref: '#/components/schemas/peppolDocumentStatus'
+            -
+              type: 'null'
     proofPaymentsForInvoice:
       type: array
       items:
@@ -62322,6 +62373,13 @@ components:
           description: 'Reason for credit note; default reason can be applied if not send.'
           examples:
             - 'Order cancellation'
+        peppol:
+          description: "the credit note's e-invoice record (eFaktúra, Slovak e-invoicing over Peppol); sent only with `include=peppol`. `null` when Shoptet has no e-invoice record for the credit note: e.g. a consumer or foreign buyer, issued while the module `peppol` was off or sending was switched off, created by hand in administration, or the API call that created it suppressed sending. Returned also when the module `peppol` is off, so that a sent credit note never reads as unsent."
+          oneOf:
+            -
+              $ref: '#/components/schemas/peppolDocumentStatus'
+            -
+              type: 'null'
     proformaInvoice:
       type: object
       additionalProperties: false
