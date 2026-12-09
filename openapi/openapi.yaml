@@ -17308,7 +17308,7 @@ paths:
                       description: 'Currency the price list is kept in. Requires the active `currencies` module; without it, setting one answers `403 missing-module`, while clearing it with `null` is always allowed. Changing it does not convert any price: the `currencyCode` of each price row is independent. Nothing in the e-shop reads this value yet; it is recorded for the multishop work that will build on it.'
                     salesChannels:
                       type: array
-                      description: 'Sales channels the price list serves. The list replaces the current assignment rather than adding to it, so an empty array detaches the price list from every channel. Accepts channels of type `online_store`, `in_store` and `marketplace`; a `system` channel is an integration such as Heureka or Aukro and is rejected. Each channel may be listed at most once; naming the same guid twice is rejected rather than resolved to one of the two values.'
+                      description: 'Sales channels the price list serves. The list replaces the current assignment rather than adding to it, so an empty array detaches the price list from every channel. A channel of type `online_store` whose default (primary) price list this is cannot be left out: make another price list its default first, otherwise the request is rejected. Accepts channels of type `online_store`, `in_store` and `marketplace`; a `system` channel is an integration such as Heureka or Aukro and is rejected. Each channel may be listed at most once; naming the same guid twice is rejected rather than resolved to one of the two values.'
                       items:
                         $ref: '#/components/schemas/priceListSalesChannelAssignment'
       parameters:
