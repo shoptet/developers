@@ -21235,6 +21235,26 @@ paths:
 
 
 
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
+
+
         If at least one order code is processed successfully, the response code is `200`. If all the order codes are 
         skipped, the response code is `400`. If basic validation of data fails, the response code is `422` and the request 
         is not processed.
@@ -21714,6 +21734,26 @@ paths:
         - `deliveryAddress.regionName` .. maxLength 255 characters
 
         - `deliveryAddress.regionShortcut` .. maxLength 255 characters
+
+
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
       tags:
         - Orders
       parameters:
@@ -22085,7 +22125,25 @@ paths:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'Order item add'
       operationId: createOrderItem
-      description: ''
+      description: |-
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
       tags:
         - 'Order items'
       parameters:
@@ -22478,7 +22536,25 @@ paths:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'Order item change'
       operationId: updateOrderItem
-      description: ''
+      description: |-
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
       tags:
         - 'Order items'
       parameters:
@@ -22756,7 +22832,25 @@ paths:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'Order item delete'
       operationId: deleteOrderItem
-      description: ''
+      description: |-
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
       tags:
         - 'Order items'
       parameters:
@@ -22989,7 +23083,25 @@ paths:
                 additionalProperties: false
       summary: 'Order payment add'
       operationId: createOrderPayment
-      description: ''
+      description: |-
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
       tags:
         - 'Order payment'
       parameters:
@@ -23096,7 +23208,25 @@ paths:
                 additionalProperties: false
       summary: 'Order payment update'
       operationId: updateOrderPayment
-      description: ''
+      description: |-
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
       tags:
         - 'Order payment'
       parameters:
@@ -23204,7 +23334,25 @@ paths:
                 additionalProperties: false
       summary: 'Order shipping add'
       operationId: addOrderShipping
-      description: ''
+      description: |-
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
       tags:
         - 'Order shipping'
       parameters:
@@ -23306,7 +23454,25 @@ paths:
                 additionalProperties: false
       summary: 'Order shipping update'
       operationId: updateOrderShipping
-      description: ''
+      description: |-
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
+            }
+        ]
+
+        ```
       tags:
         - 'Order shipping'
       parameters:
@@ -24094,6 +24260,26 @@ paths:
                 "errorCode": "document-not-generated",
                 "message": "Delivery note belonging to order \"2020000149\" was not created. Generating document code failed.",
                 "instance": "2020000149"
+            }
+        ]
+
+        ```
+
+
+        When the e-shop synchronizes documents with orders and the change would alter an invoice or a
+        proof payment that was handed over to eFaktúra or registered in EET, the order change is saved but
+        that document stays as it was handed over. The request still succeeds, and the `errors` array gets
+        one entry per such document with the code `document-not-synchronized`. Correct the document with a
+        credit note or a new invoice. Example:
+
+
+        ```
+
+        "errors": [
+            {
+                "errorCode": "document-not-synchronized",
+                "message": "Invoice \"2017100011\" was not synchronized with order \"2017000039\" because it was handed over to EET.",
+                "instance": "2017100011"
             }
         ]
 
