@@ -796,8 +796,8 @@ info:
     quantityDiscount:create | Quantity discount creation event | ID of quantity discount | yes
     quantityDiscount:update | Quantity discount change event | ID of quantity discount | yes
     quantityDiscount:delete | Quantity discount deleting event | ID of quantity discount | no
-    salesChannel:create | Sales channel create event | GUID of sales channel | no
-    salesChannel:update | Sales channel update event, including a connected, changed or disconnected custom domain of an online store | GUID of sales channel | no
+    salesChannel:create | Sales channel create event | GUID of sales channel | yes
+    salesChannel:update | Sales channel update event, including a connected, changed or disconnected custom domain of an online store | GUID of sales channel | yes
     salesChannel:delete | Sales channel delete event | GUID of sales channel | no
     shipment:create | Shipment confirmation event. Carrier confirmed the shipment (tracking number assigned, label ready) | GUID of Shipment | no
     shipment:update | Shipment status change event (in transit, delivered, returned, closed, cancel requested, etc.) | Shipment ID | no
@@ -1632,9 +1632,9 @@ tags:
       `order`, `product`, `invoice`, `creditNote`, `deliveryNote` and
       `proformaInvoice` events, so it is richer than a default GET response for
       those entities. The remaining payload-supported entities (`article`,
-      `brand`, `category`, `customer`, `discountCoupon`, `proofPayment`,
-      `quantityDiscount`, `sectionArticle`) are fetched without any `include`
-      parameters.
+      `brand`, `category`, `customer`, `discountCoupon`, `pricelist`,
+      `proofPayment`, `quantityDiscount`, `salesChannel`, `sectionArticle`) are
+      fetched without any `include` parameters.
 
       Some events carry a payload that is only a documented subset of an
       endpoint response rather than the whole of it. For example
