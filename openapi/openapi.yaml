@@ -19884,6 +19884,18 @@ paths:
                     errorCode: missing-parameter
                     message: 'Missing value for parameter "orderCodes".'
                     instance: orderCodes
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Use either "statusId" or "statusIds", not both.'
+                    instance: statusIds
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "statusIds" parameter value. Accepts only integers separated by a comma.'
+                    instance: statusIds
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "sort" parameter value "up".'
+                    instance: sort
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
       summary: 'List of orders'
@@ -19896,8 +19908,10 @@ paths:
         supported. We apologize for the inconvenience.
 
 
-        The list can be filtered according to status, transport, payment, date
+        The list can be filtered according to status, transport, payment, paid flag, price, date
         of creation, order number and customer number.
+
+        The list is sorted by order id, i.e. by the order in which orders were saved to the e-shop, newest saved first by default. For imported orders this can differ from `creationTime`. Use the `sort` parameter (`asc` or `desc`) to change the direction.
 
 
         The code (`code`) is the order identifier. Although this is usually a
@@ -19915,6 +19929,42 @@ paths:
           schema:
             type: integer
           example: -1
+        -
+          name: statusIds
+          in: query
+          description: |-
+            Purchase order filtering, according to several order status ids separated by a comma (max. 50).
+            Cannot be combined with `statusId`.
+          example: '-1,-2'
+          schema:
+            type: string
+        -
+          name: paid
+          in: query
+          description: |-
+            Purchase order filtering, according to the paid flag. `true` returns only orders marked as paid, `false`
+            returns only orders explicitly marked as not paid; orders with an unknown payment status (`paid: null`) are not returned by either value.
+          example: false
+          schema:
+            type: boolean
+        -
+          name: priceFrom
+          in: query
+          description: |-
+            Purchase order filtering, total price including VAT at least this amount, in the order's own currency
+            (no conversion). Plain decimal number, e.g. `1000` or `5000.5`.
+          example: 1000
+          schema:
+            type: number
+        -
+          name: priceTo
+          in: query
+          description: |-
+            Purchase order filtering, total price including VAT at most this amount, in the order's own currency
+            (no conversion). Plain decimal number. If `priceFrom` is greater than `priceTo`, an empty list is returned.
+          example: 5000.5
+          schema:
+            type: number
         -
           name: shippingGuid
           in: query
@@ -20052,6 +20102,19 @@ paths:
           example: 44
           schema:
             type: integer
+        -
+          name: sort
+          in: query
+          description: |-
+            Direction of sorting by order id, i.e. by the order in which orders were saved to the e-shop. For imported
+            orders this can differ from `creationTime`. `desc` (default) returns the most recently saved orders first,
+            `asc` the earliest saved. Applies also with `orderCodes`.
+          example: asc
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
         -
           $ref: '#/components/parameters/DefaultPageParameter'
         -
@@ -20792,6 +20855,18 @@ paths:
                     errorCode: missing-parameter
                     message: 'Missing value for parameter "orderCodes".'
                     instance: orderCodes
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Use either "statusId" or "statusIds", not both.'
+                    instance: statusIds
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Invalid "statusIds" parameter value. Accepts only integers separated by a comma.'
+                    instance: statusIds
+                  -
+                    errorCode: invalid-parameter
+                    message: 'Unsupported query parameters found: sort'
+                    instance: query-params
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         403:
@@ -20957,6 +21032,42 @@ paths:
           schema:
             type: integer
           example: -1
+        -
+          name: statusIds
+          in: query
+          description: |-
+            Purchase order filtering, according to several order status ids separated by a comma (max. 50).
+            Cannot be combined with `statusId`.
+          example: '-1,-2'
+          schema:
+            type: string
+        -
+          name: paid
+          in: query
+          description: |-
+            Purchase order filtering, according to the paid flag. `true` returns only orders marked as paid, `false`
+            returns only orders explicitly marked as not paid; orders with an unknown payment status (`paid: null`) are not returned by either value.
+          example: false
+          schema:
+            type: boolean
+        -
+          name: priceFrom
+          in: query
+          description: |-
+            Purchase order filtering, total price including VAT at least this amount, in the order's own currency
+            (no conversion). Plain decimal number, e.g. `1000` or `5000.5`.
+          example: 1000
+          schema:
+            type: number
+        -
+          name: priceTo
+          in: query
+          description: |-
+            Purchase order filtering, total price including VAT at most this amount, in the order's own currency
+            (no conversion). Plain decimal number. If `priceFrom` is greater than `priceTo`, an empty list is returned.
+          example: 5000.5
+          schema:
+            type: number
         -
           name: shippingGuid
           in: query
@@ -34169,6 +34280,52 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                'Time range reversed':
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invalid-parameter
+                        message: 'Invalid "changeTimeFrom" parameter. It must not be later than "changeTimeTo".'
+                        instance: changeTimeFrom
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                'Time in a bad format':
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invalid-parameter
+                        message: 'Invalid "changeTimeTo" parameter. Should be in ISO 8601 format, e.g.: 2018-06-23T13:15:37%2B0200'
+                        instance: changeTimeTo
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                'Empty code':
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: missing-parameter
+                        message: 'Missing value for parameter "code".'
+                        instance: code
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -34233,10 +34390,31 @@ paths:
           schema:
             type: string
         -
+          name: changeTimeTo
+          in: query
+          description: |-
+            Date of move, in ISO 8601 format, upper limit (inclusive). Optional.
+            A value earlier than `changeTimeFrom` is rejected with `400` `invalid-parameter`.
+          example: '2021-03-31T23:59:59+0200'
+          schema:
+            type: string
+        -
           name: orderCode
           in: query
           description: 'Filtering according to order code.'
           example: '2017000049'
+          schema:
+            type: string
+        -
+          name: code
+          in: query
+          description: |-
+            Filtering according to product variant code. Returns the movements of the
+            variant that has this code now, including movements logged before the code
+            was changed (their `productCode` holds the code at the time of the movement).
+            Movements of a deleted variant cannot be filtered. An unknown code returns
+            an empty list.
+          example: 26/BIL
           schema:
             type: string
         -
@@ -34641,15 +34819,48 @@ paths:
                     $ref: '#/components/schemas/Errors'
                   metadata:
                     $ref: '#/components/schemas/Metadata'
-              example:
-                data: null
-                errors:
-                  -
-                    errorCode: invalid-parameter
-                    message: 'Invalid "changedFrom" parameter. Guaranteed history is 30 days. You requested history from 45 days!'
-                    instance: changedFrom
-                metadata:
-                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+              examples:
+                'History too old':
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invalid-parameter
+                        message: 'Invalid "changedFrom" parameter. Guaranteed history is 30 days. You requested history from 45 days!'
+                        instance: changedFrom
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                'Amount range reversed':
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invalid-parameter
+                        message: 'Invalid "amountFrom" parameter. It must not be greater than "amountTo".'
+                        instance: amountFrom
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                'Amount not a number':
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invalid-parameter
+                        message: 'Invalid "amountFrom" parameter value. Accepts only numerics.'
+                        instance: amountFrom
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                'Amount not finite':
+                  description: 'The value is too large for a floating-point number, e.g. `1` followed by 400 zeros.'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invalid-parameter
+                        message: 'Invalid "amountFrom" parameter value. Accepts only finite numbers.'
+                        instance: amountFrom
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
           description: 'Not Found'
           content:
@@ -34725,6 +34936,20 @@ paths:
             It support maximum of 30 days in history. (optional, string). ISO 8601 format ("2017-12-12T22:08:01+0100"). Optional. A value older than 30 days is rejected with `400` `invalid-parameter`.
           schema:
             type: string
+        -
+          name: amountFrom
+          in: query
+          description: 'Return only product supplies with an amount greater than or equal to this value. The amount is compared as the response returns it: a variant without a supply record in the stock has `0`. Accepts decimals and negative numbers. Optional. A value greater than `amountTo` is rejected with `400` `invalid-parameter`.'
+          example: -10
+          schema:
+            type: number
+        -
+          name: amountTo
+          in: query
+          description: 'Return only product supplies with an amount less than or equal to this value. The amount is compared as the response returns it: a variant without a supply record in the stock has `0`. Accepts decimals and negative numbers. Optional.'
+          example: 5
+          schema:
+            type: number
         -
           name: include
           in: query
