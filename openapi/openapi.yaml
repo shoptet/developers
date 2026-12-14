@@ -45466,7 +45466,7 @@ paths:
                             - name
                           properties:
                             guid:
-                              $ref: '#/components/schemas/typeGuid'
+                              $ref: '#/components/schemas/typeProductGuid'
                             name:
                               type: string
                               examples:
@@ -45589,7 +45589,7 @@ paths:
                         - array
                         - 'null'
                       items:
-                        $ref: '#/components/schemas/typeGuid'
+                        $ref: '#/components/schemas/typeProductGuid'
       parameters:
         -
           $ref: '#/components/parameters/DefaultContentType'
@@ -45717,7 +45717,7 @@ paths:
                             - name
                           properties:
                             guid:
-                              $ref: '#/components/schemas/typeGuid'
+                              $ref: '#/components/schemas/typeProductGuid'
                             name:
                               type: string
                               examples:
@@ -45903,7 +45903,7 @@ paths:
                             - name
                           properties:
                             guid:
-                              $ref: '#/components/schemas/typeGuid'
+                              $ref: '#/components/schemas/typeProductGuid'
                             name:
                               type: string
                               examples:
@@ -46044,7 +46044,7 @@ paths:
                       type: array
                       description: 'Sets the template to `specificProducts` mode and restricts it to these products. An empty array clears the list, so the coupon matches no products.'
                       items:
-                        $ref: '#/components/schemas/typeGuid'
+                        $ref: '#/components/schemas/typeProductGuid'
       parameters:
         -
           name: guid
@@ -53082,6 +53082,12 @@ components:
     typeGuidUnlimited:
       type: string
       maxLength: 36
+      examples:
+        - 1b02cb8e-d7b5-11e0-9a5c-feab5ed617ed
+    typeProductGuid:
+      type: string
+      pattern: '^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$'
+      description: 'Product GUID. Legacy products may use the 32-character form without dashes.'
       examples:
         - 1b02cb8e-d7b5-11e0-9a5c-feab5ed617ed
     typeNonEmptyString:
