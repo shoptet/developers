@@ -35753,6 +35753,129 @@ paths:
             type: string
         -
           $ref: '#/components/parameters/DefaultContentType'
+    delete:
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                    additionalProperties: false
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+                required:
+                  - data
+                  - errors
+                  - metadata
+                additionalProperties: false
+        404:
+          description: 'Not Found'
+          content:
+            application/json:
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: supplier-not-found
+                    message: 'Supplier "99519865-dd44-11ea-8ad3-08002746ad91" not found.'
+                    instance: 99519865-dd44-11ea-8ad3-08002746ad91
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+        409:
+          description: Conflict
+          content:
+            application/json:
+              examples:
+                usedByProducts:
+                  summary: 'Supplier is assigned to products'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: supplier-used-by-products
+                        message: |-
+                          Supplier "99519865-dd44-11ea-8ad3-08002746ad91" cannot be
+                          deleted, because some products are assigned to it.
+                        instance: 99519865-dd44-11ea-8ad3-08002746ad91
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                usedByImport:
+                  summary: 'Supplier is the default supplier of an automated import'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: supplier-used-by-import
+                        message: |-
+                          Supplier "99519865-dd44-11ea-8ad3-08002746ad91" cannot be
+                          deleted, because it is the default supplier of an automated import.
+                        instance: 99519865-dd44-11ea-8ad3-08002746ad91
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+      summary: 'Deletion of supplier'
+      operationId: deleteSupplier
+      description: |-
+        Deletion of supplier
+
+        If the supplier is assigned to some products, a 409 code with
+        `supplier-used-by-products` is returned. Optional parameter `force`
+        with `true` value removes the supplier from these products and deletes it.
+
+        A supplier set as the default supplier of an automated import is never
+        deleted, a 409 code with `supplier-used-by-import` is returned regardless
+        of `force` parameter.
+      tags:
+        - Suppliers
+      parameters:
+        -
+          name: guid
+          in: path
+          description: 'supplier GUID'
+          required: true
+          example: 99519865-dd44-11ea-8ad3-08002746ad91
+          schema:
+            type: string
+        -
+          name: force
+          in: query
+          description: 'allows deletion of supplier assigned to products if set to `true`'
+          required: false
+          example: true
+          schema:
+            type: boolean
+            default: false
+        -
+          $ref: '#/components/parameters/DefaultContentType'
   /api/brands:
     get:
       responses:
