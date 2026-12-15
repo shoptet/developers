@@ -18441,6 +18441,24 @@ paths:
           description: Created
           content:
             'application/json; charset=utf-8':
+              examples:
+                Created:
+                  value:
+                    data:
+                      guid: 1e3f3f32-3f3f-6766-3f3f-02423f1f0004
+                      checkUrls:
+                        - 'https://example.com/check-shipment-example?ids=123'
+                    errors: null
+                'Carrier not active':
+                  value:
+                    data:
+                      guid: 1e3f3f32-3f3f-6766-3f3f-02423f1f0004
+                      checkUrls: []
+                    errors:
+                      -
+                        errorCode: shipment-carrier-not-active
+                        message: 'Carrier "PPL" of type "integration" is not active for this e-shop.'
+                        instance: data.checkUrls
               schema:
                 type: object
                 properties:
@@ -18559,6 +18577,11 @@ paths:
         of a packaging template defined in the e-shop; a new package is added to
         the order from it. An unknown ID of either kind is rejected with
         `shipment-validation-failed` and instance `data.packages`.
+
+        When `checkUrls` is returned and the shipment's carrier is not active
+        for the e-shop, the shipment is still created, but no check URL is
+        returned for it. The response then carries one
+        `shipment-carrier-not-active` error per such carrier.
       tags:
         - Delivery
       requestBody:
@@ -18839,10 +18862,24 @@ paths:
           description: Created
           content:
             application/json:
-              example:
-                data:
-                  guid: 1e3f3f32-3f3f-6766-3f3f-02423f1f0004
-                errors: []
+              examples:
+                Created:
+                  value:
+                    data:
+                      guid: 1e3f3f32-3f3f-6766-3f3f-02423f1f0004
+                      checkUrls:
+                        - 'https://example.com/check-shipment-example?ids=123'
+                    errors: null
+                'Carrier not active':
+                  value:
+                    data:
+                      guid: 1e3f3f32-3f3f-6766-3f3f-02423f1f0004
+                      checkUrls: []
+                    errors:
+                      -
+                        errorCode: shipment-carrier-not-active
+                        message: 'Carrier "PPL" of type "integration" is not active for this e-shop.'
+                        instance: data.checkUrls
               schema:
                 type: object
                 properties:
@@ -27440,6 +27477,163 @@ paths:
             type: string
         -
           $ref: '#/components/parameters/DefaultContentType'
+  '/api/invoices/{code}/peppol-xml':
+    get:
+      responses:
+        200:
+          description: 'The Peppol BIS Billing 3.0 XML (UBL) of the invoice, generated from it as it is now and validated, as a file (`application/octet-stream`).'
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                sellerOutsideObligation:
+                  summary: 'The e-shop is not a Slovak VAT payer'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: peppol-document-excluded
+                        message: 'Invoice "2018000004" is not subject to Slovak e-invoicing: the e-shop is not a Slovak VAT payer.'
+                        instance: '2018000004'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                buyerWithoutTaxId:
+                  summary: 'The buyer has no Slovak tax ID'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: peppol-document-excluded
+                        message: 'Invoice "2018000004" is not subject to Slovak e-invoicing: the buyer has no Slovak tax ID.'
+                        instance: '2018000004'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-token-no-rights
+                    message: 'Your access token "afd..123" has no defined rights for this resource.'
+                    instance: access-token
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        404:
+          description: 'Not Found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                invoiceNotFound:
+                  summary: 'No invoice with this code'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: invoice-not-found
+                        message: 'Invoice with code "2018000004" not found.'
+                        instance: '2018000004'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        422:
+          description: 'Unprocessable Entity'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: peppol-xml-validation-failed
+                    message: 'Sum of line net amounts (120.00) does not equal LineExtensionAmount (100.00).'
+                    instance: BR-CO-10
+                  -
+                    errorCode: peppol-xml-validation-failed
+                    message: 'PayableAmount (121.00) does not equal TaxInclusiveAmount - prepaid + rounding (123.00).'
+                    instance: BR-CO-16
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+      summary: 'Download invoice e-invoice XML'
+      operationId: downloadInvoicePeppolXml
+      description: |-
+        Returns the Peppol BIS Billing 3.0 XML (UBL) of the invoice under the
+        Slovak e-invoicing obligation, as `application/octet-stream` with the
+        file name `<code>.xml` (a `/` in the code becomes `_`). Use it to send the e-invoice through
+        your own Peppol access point or to keep your copy of it.
+
+        The XML is generated from the invoice as it is now, whether Shoptet sent
+        it as an e-invoice or not; when the invoice was edited after sending, the
+        XML holds the edited data. Both parties carry the Peppol ID `0245:<DIČ>`.
+        The module `peppol` and the eFaktura registration are not needed.
+
+        The invoice must be issued by a Slovak VAT payer as a VAT document, not
+        settled through the one-stop shop (OSS), and billed to a
+        Slovak company with a tax ID. Otherwise the response is `400`
+        `peppol-document-excluded` and the message names the reason.
+
+        The XML is validated against the Peppol BIS rules before it is returned.
+        When it fails, the response is `422` with one `peppol-xml-validation-failed`
+        error per failed rule, the rule ID in `instance`; fix the invoice data and
+        download it again.
+      tags:
+        - Invoices
+      parameters:
+        -
+          name: code
+          in: path
+          description: ''
+          required: true
+          example: '2018000004'
+          schema:
+            type: string
+        -
+          $ref: '#/components/parameters/DefaultContentType'
   /api/invoices/changes:
     get:
       responses:
@@ -29768,6 +29962,163 @@ paths:
             type: string
         -
           $ref: '#/components/parameters/DefaultContentType'
+  '/api/proof-payments/{code}/peppol-xml':
+    get:
+      responses:
+        200:
+          description: 'The Peppol BIS Billing 3.0 XML (UBL) of the proof payment, generated from it as it is now and validated, as a file (`application/octet-stream`).'
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                sellerOutsideObligation:
+                  summary: 'The e-shop is not a Slovak VAT payer'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: peppol-document-excluded
+                        message: 'Proof payment "P-2015000248-01" is not subject to Slovak e-invoicing: the e-shop is not a Slovak VAT payer.'
+                        instance: P-2015000248-01
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                buyerWithoutTaxId:
+                  summary: 'The buyer has no Slovak tax ID'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: peppol-document-excluded
+                        message: 'Proof payment "P-2015000248-01" is not subject to Slovak e-invoicing: the buyer has no Slovak tax ID.'
+                        instance: P-2015000248-01
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-token-no-rights
+                    message: 'Your access token "afd..123" has no defined rights for this resource.'
+                    instance: access-token
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        404:
+          description: 'Not Found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                proofPaymentNotFound:
+                  summary: 'No proof payment with this code'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: proof-payments-not-found
+                        message: 'Proof payment with code "P-2015000248-01" not found.'
+                        instance: P-2015000248-01
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        422:
+          description: 'Unprocessable Entity'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: peppol-xml-validation-failed
+                    message: 'Sum of line net amounts (120.00) does not equal LineExtensionAmount (100.00).'
+                    instance: BR-CO-10
+                  -
+                    errorCode: peppol-xml-validation-failed
+                    message: 'PayableAmount (121.00) does not equal TaxInclusiveAmount - prepaid + rounding (123.00).'
+                    instance: BR-CO-16
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+      summary: 'Download proof payment e-invoice XML'
+      operationId: downloadProofPaymentPeppolXml
+      description: |-
+        Returns the Peppol BIS Billing 3.0 XML (UBL) of the proof payment under the
+        Slovak e-invoicing obligation, as `application/octet-stream` with the
+        file name `<code>.xml` (a `/` in the code becomes `_`). Use it to send the e-invoice through
+        your own Peppol access point or to keep your copy of it.
+
+        The XML is generated from the proof payment as it is now, whether Shoptet sent
+        it as an e-invoice or not; when the proof payment was edited after sending, the
+        XML holds the edited data. Both parties carry the Peppol ID `0245:<DIČ>`.
+        The module `peppol` and the eFaktura registration are not needed.
+
+        The proof payment must be issued by a Slovak VAT payer as a VAT document, not
+        settled through the one-stop shop (OSS), and billed to a
+        Slovak company with a tax ID. Otherwise the response is `400`
+        `peppol-document-excluded` and the message names the reason.
+
+        The XML is validated against the Peppol BIS rules before it is returned.
+        When it fails, the response is `422` with one `peppol-xml-validation-failed`
+        error per failed rule, the rule ID in `instance`; fix the proof payment data and
+        download it again.
+      tags:
+        - 'Proof payments'
+      parameters:
+        -
+          name: code
+          in: path
+          description: ''
+          required: true
+          example: P-2015000248-01
+          schema:
+            type: string
+        -
+          $ref: '#/components/parameters/DefaultContentType'
   /api/proof-payments/changes:
     get:
       responses:
@@ -31648,6 +31999,163 @@ paths:
         application/octet-stream. You can download the documents
         only one-by-one for every e-shop. Parallel requests end with `423
         Locked` error.
+      tags:
+        - 'Credit notes'
+      parameters:
+        -
+          name: code
+          in: path
+          description: ''
+          required: true
+          example: '0000000002'
+          schema:
+            type: string
+        -
+          $ref: '#/components/parameters/DefaultContentType'
+  '/api/credit-notes/{code}/peppol-xml':
+    get:
+      responses:
+        200:
+          description: 'The Peppol BIS Billing 3.0 XML (UBL) of the credit note, generated from it as it is now and validated, as a file (`application/octet-stream`).'
+        400:
+          description: 'Bad Request'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                sellerOutsideObligation:
+                  summary: 'The e-shop is not a Slovak VAT payer'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: peppol-document-excluded
+                        message: 'Credit note "0000000002" is not subject to Slovak e-invoicing: the e-shop is not a Slovak VAT payer.'
+                        instance: '0000000002'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+                buyerWithoutTaxId:
+                  summary: 'The buyer has no Slovak tax ID'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: peppol-document-excluded
+                        message: 'Credit note "0000000002" is not subject to Slovak e-invoicing: the buyer has no Slovak tax ID.'
+                        instance: '0000000002'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        403:
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-token-no-rights
+                    message: 'Your access token "afd..123" has no defined rights for this resource.'
+                    instance: access-token
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        404:
+          description: 'Not Found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              examples:
+                creditNoteNotFound:
+                  summary: 'No credit note with this code'
+                  value:
+                    data: null
+                    errors:
+                      -
+                        errorCode: credit-note-not-found
+                        message: 'Credit note with code "0000000002" not found.'
+                        instance: '0000000002'
+                    metadata:
+                      requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        422:
+          description: 'Unprocessable Entity'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: peppol-xml-validation-failed
+                    message: 'Sum of line net amounts (120.00) does not equal LineExtensionAmount (100.00).'
+                    instance: BR-CO-10
+                  -
+                    errorCode: peppol-xml-validation-failed
+                    message: 'PayableAmount (121.00) does not equal TaxInclusiveAmount - prepaid + rounding (123.00).'
+                    instance: BR-CO-16
+                metadata:
+                  requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+      summary: 'Download credit note e-invoice XML'
+      operationId: downloadCreditNotePeppolXml
+      description: |-
+        Returns the Peppol BIS Billing 3.0 XML (UBL) of the credit note under the
+        Slovak e-invoicing obligation, as `application/octet-stream` with the
+        file name `<code>.xml` (a `/` in the code becomes `_`). Use it to send the e-invoice through
+        your own Peppol access point or to keep your copy of it.
+
+        The XML is generated from the credit note as it is now, whether Shoptet sent
+        it as an e-invoice or not; when the credit note was edited after sending, the
+        XML holds the edited data. Both parties carry the Peppol ID `0245:<DIČ>`.
+        The module `peppol` and the eFaktura registration are not needed.
+
+        The credit note must be issued by a Slovak VAT payer as a VAT document, not
+        settled through the one-stop shop (OSS), and billed to a
+        Slovak company with a tax ID. Otherwise the response is `400`
+        `peppol-document-excluded` and the message names the reason.
+
+        The XML is validated against the Peppol BIS rules before it is returned.
+        When it fails, the response is `422` with one `peppol-xml-validation-failed`
+        error per failed rule, the rule ID in `instance`; fix the credit note data and
+        download it again.
       tags:
         - 'Credit notes'
       parameters:
