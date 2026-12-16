@@ -772,6 +772,9 @@ info:
     order:delete | Order deleting event   | Number (`code`) of order | no
     order:paid | Order paid event. Not emitted if a new order with paid status is created (register `order:create`/`order:massCreate`). Emitted only if the unpaid state is changed to paid during order update.   | Number (`code`) of order | no
     order:update | Order change event. Throws `409 Conflict` when try to register simultaneously with `order:cancel` | Number (`code`) of order | yes
+    orderGift:create | Order gift creation event | ID of order gift | yes
+    orderGift:update | Order gift change event. Emitted when the gift priority changes, including the priorities shifted by deleting another order gift | ID of order gift | yes
+    orderGift:delete | Order gift deleting event | ID of order gift | no
     orderHistoryRemarks:change | Order history remarks have been changed. Emitted when order remark is created or deleted | Number (`code`) of order | no
     orderStatusesList:change | Order status list change event. Emitted when order status is created, updated or deleted | Order status `ID` | no
     pricelist:create | Pricelist creation event | ID of pricelist | yes
@@ -1632,9 +1635,9 @@ tags:
       `order`, `product`, `invoice`, `creditNote`, `deliveryNote` and
       `proformaInvoice` events, so it is richer than a default GET response for
       those entities. The remaining payload-supported entities (`article`,
-      `brand`, `category`, `customer`, `discountCoupon`, `pricelist`,
-      `proofPayment`, `quantityDiscount`, `salesChannel`, `sectionArticle`) are
-      fetched without any `include` parameters.
+      `brand`, `category`, `customer`, `discountCoupon`, `orderGift`,
+      `pricelist`, `proofPayment`, `quantityDiscount`, `salesChannel`,
+      `sectionArticle`) are fetched without any `include` parameters.
 
       Some events carry a payload that is only a documented subset of an
       endpoint response rather than the whole of it. For example
