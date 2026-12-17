@@ -64244,7 +64244,7 @@ components:
           description: 'GUID of the in-store sales channel the unit is bound to (`null` for `contactPoint`)'
         isDefaultForManualDocuments:
           type: boolean
-          description: '`true` for the unit used for documents issued by hand in the administration. At most one active unit has it.'
+          description: '`true` for the unit the merchant marked as the default for documents registered by hand in the administration. At most one active unit has it. While the EET settings in the administration do not show the marked unit, or no unit is marked, the administration preselects the shown unit created first.'
           examples:
             - false
         isReady:
