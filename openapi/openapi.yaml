@@ -32444,7 +32444,7 @@ paths:
                               type: string
                               description: 'receipt number sent to the tax administration'
                               examples:
-                                - '2026000123'
+                                - 512345-F98765
                             receiptedAt:
                               $ref: '#/components/schemas/typeDateTime'
                               description: 'time of the sale, in ISO 8601 format, with the UTC offset the receipt was issued with'
