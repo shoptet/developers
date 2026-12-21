@@ -47200,6 +47200,28 @@ paths:
                   - errors
                   - metadata
                 additionalProperties: false
+        422:
+          description: 'Unprocessable Entity'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-request-data
+                    message: 'Discount description exceeds the limit of 65535 bytes including HTML.'
+                    instance: data.description
       summary: 'X + Y discount insertion'
       operationId: createXYDiscount
       description: ''
@@ -47269,7 +47291,7 @@ paths:
                       type:
                         - string
                         - 'null'
-                      description: 'discount description'
+                      description: 'discount description in HTML, at most 65535 bytes. Formatting such as bold, links and lists is kept. Scripts, `<style>` blocks, forms, event handler attributes, `javascript:` URLs, relative media URLs and `data:` URLs other than inline images are removed, unknown elements are replaced by their text, element ids get the `addon-content-` prefix, and the text is stored as normalized HTML (e.g. `&` becomes `&amp;`).'
                       examples:
                         - 'Get 1 product for free when you buy 3 products!'
                     termsAndConditionsUrl:
@@ -47410,6 +47432,28 @@ paths:
                     instance: '1'
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
+        422:
+          description: 'Unprocessable Entity'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type:
+                      - object
+                      - 'null'
+                  errors:
+                    $ref: '#/components/schemas/Errors'
+                  metadata:
+                    $ref: '#/components/schemas/Metadata'
+              example:
+                data: null
+                errors:
+                  -
+                    errorCode: invalid-request-data
+                    message: 'Discount description exceeds the limit of 65535 bytes including HTML.'
+                    instance: data.description
       summary: 'X + Y discount update'
       operationId: updateXYDiscount
       description: ''
@@ -47485,7 +47529,7 @@ paths:
                       type:
                         - string
                         - 'null'
-                      description: 'discount description'
+                      description: 'discount description in HTML, at most 65535 bytes. Formatting such as bold, links and lists is kept. Scripts, `<style>` blocks, forms, event handler attributes, `javascript:` URLs, relative media URLs and `data:` URLs other than inline images are removed, unknown elements are replaced by their text, element ids get the `addon-content-` prefix, and the text is stored as normalized HTML (e.g. `&` becomes `&amp;`).'
                       examples:
                         - 'Get 1 product for free when you buy 3 products!'
                     termsAndConditionsUrl:
