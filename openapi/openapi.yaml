@@ -483,13 +483,13 @@ info:
     in API is handled by query parameter `language`, which can be used in whole
     API. If parameter is not set, default shop language is used.
 
-    When module foreignLanguages is active and initialized, read endpoints (HTTP 
+    When module foreignLanguages is active, read endpoints (HTTP 
     verb GET) will return corresponding language version of texts where applicable.
 
 
     For write endpoints, first use POST endpoint to create entity and then use
     PATCH endpoint with corresponding language query parameter to set language
-    fields. Language can be set only when module foreignLanguages is active and initialized.
+    fields. Language can be set only when module foreignLanguages is active.
 
 
     Please note that in some endpoints (typically surcharge/filtering/variant
@@ -1993,7 +1993,7 @@ paths:
                             description: 'default pricelist'
                           eshopLanguage:
                             type: string
-                            description: 'Default language code of the e-shop. Use the `languages` section instead when module foreignLanguages is active and initialized.'
+                            description: 'Default language code of the e-shop. Use the `languages` section instead when module foreignLanguages is active.'
                             examples:
                               - cs
                           timezone:
@@ -2624,7 +2624,7 @@ paths:
                                 - 'https://cdn-api.myshoptet.com/usr/classic.shoptet.cz/user/shop/big/'
                       languages:
                         type: array
-                        description: 'Supported languages in eshop. Filled only if module Foreign languages is active AND initialized; otherwise an empty array is returned and you have to follow the `eshopLanguage` attribute.'
+                        description: 'Supported languages in eshop. Filled only if module Foreign languages is active; otherwise an empty array is returned and you have to follow the `eshopLanguage` attribute.'
                         items:
                           type: object
                           additionalProperties: false
@@ -2820,7 +2820,7 @@ paths:
         about the chapter [Product images](#section/Product-images).
 
 
-        **Please note that the `languages` section has meaning only if the module foreign languages (Cizí jazyky) is both enabled AND initialized on the current eshop. If the module is enabled but not initialized yet, `languages` is returned as an empty array. In that case you have to follow the "eshopLanguage" attribute.**
+        **Please note that the `languages` section has meaning only if the module foreign languages (Cizí jazyky) is enabled on the current eshop. Otherwise `languages` is returned as an empty array and you have to follow the "eshopLanguage" attribute.**
 
         Value | Section
         --------|------
@@ -48936,7 +48936,7 @@ paths:
                         - Test
                     language:
                       type: string
-                      description: 'Language of the article. Available and settable only if module Foreign languages is active and initialized.'
+                      description: 'Language of the article. Available and settable only if module Foreign languages is active.'
                       examples:
                         - cs
                     defaultSectionId:
@@ -49316,7 +49316,7 @@ paths:
                         - Test
                     language:
                       type: string
-                      description: 'Language of the article. Available and settable only if module Foreign languages is active and initialized.'
+                      description: 'Language of the article. Available and settable only if module Foreign languages is active.'
                       examples:
                         - cs
                     defaultSectionId:
@@ -49558,7 +49558,7 @@ paths:
                         - Test
                     language:
                       type: string
-                      description: 'Article section language. Available and settable only if module Foreign languages is active and initialized.'
+                      description: 'Article section language. Available and settable only if module Foreign languages is active.'
                       examples:
                         - cs
                     parentId:
@@ -49833,7 +49833,7 @@ paths:
                         - Test
                     language:
                       type: string
-                      description: 'Article section language. Available and settable only if module Foreign languages is active and initialized.'
+                      description: 'Article section language. Available and settable only if module Foreign languages is active.'
                       examples:
                         - cs
                     indexName:
@@ -51229,7 +51229,7 @@ paths:
                               type:
                                 - string
                                 - 'null'
-                              description: 'Available only if module Foreign languages is active and initialized.'
+                              description: 'Available only if module Foreign languages is active.'
                               examples:
                                 - cs
                       paginator:
@@ -51378,7 +51378,7 @@ paths:
                             type:
                               - string
                               - 'null'
-                            description: 'Available only if module Foreign languages is active and initialized.'
+                            description: 'Available only if module Foreign languages is active.'
                             examples:
                               - cs
                   errors:
@@ -59801,7 +59801,7 @@ components:
             - Test
         language:
           type: string
-          description: 'Article language. Available only if module foreignLanguages is active and initialized.'
+          description: 'Article language. Available only if module foreignLanguages is active.'
           examples:
             - cs
         indexName:
@@ -59970,7 +59970,7 @@ components:
             - Test
         language:
           type: string
-          description: 'Article section language. Available only if module foreignLanguages is active and initialized.'
+          description: 'Article section language. Available only if module foreignLanguages is active.'
           examples:
             - cs
         indexName:
@@ -60119,7 +60119,7 @@ components:
             - Blog
         language:
           type: string
-          description: 'Article section language. Available only if module foreignLanguages is active and initialized.'
+          description: 'Article section language. Available only if module foreignLanguages is active.'
           examples:
             - cs
     googleMappingType:
@@ -60336,7 +60336,7 @@ components:
             - 1
         language:
           type: string
-          description: 'Page language. Available only if module foreignLanguages is active and initialized.'
+          description: 'Page language. Available only if module foreignLanguages is active.'
           examples:
             - cs
         title:
@@ -61202,7 +61202,7 @@ components:
             - '12345678'
         language:
           type: string
-          description: 'Language code. Available only if module foreignLanguages is active and initialized.'
+          description: 'Language code. Available only if module foreignLanguages is active.'
           examples:
             - cs
         email:
@@ -62562,7 +62562,7 @@ components:
             - 'https://www.domena-eshopu.cz/api/pay/payu/redir?paymentCode=xyz123'
         language:
           type: string
-          description: 'Language code of the order. Available only if module foreignLanguages is active and initialized.'
+          description: 'Language code of the order. Available only if module foreignLanguages is active.'
           examples:
             - cs
         referer:
@@ -62842,7 +62842,7 @@ components:
         language:
           type: string
           minLength: 1
-          description: 'Language of order. Available only if module foreignLanguages is active and initialized.'
+          description: 'Language of order. Available only if module foreignLanguages is active.'
           examples:
             - cs
         externalCode:
@@ -64485,7 +64485,7 @@ components:
       title: 'eshop:language'
       x-tags:
         - 'Webhook payloads'
-      description: 'Payload of the `eshop:language` webhook. A subset of the `GET /api/eshop` response: only `data.languages`, in the same shape and with the same rules (empty when the Foreign languages module is not active and initialized).'
+      description: 'Payload of the `eshop:language` webhook. A subset of the `GET /api/eshop` response: only `data.languages`, in the same shape and with the same rules (empty when the Foreign languages module is not active).'
       type: object
       additionalProperties: false
       required:
@@ -64807,7 +64807,7 @@ components:
       properties:
         language:
           type: string
-          description: 'language of entity (available only if module `foreignLanguages` is active and initialized)'
+          description: 'language of entity (available only if module `foreignLanguages` is active)'
           examples:
             - cs
       allOf:
@@ -65013,7 +65013,7 @@ components:
           properties:
             language:
               type: string
-              description: 'language of entity (available only if module `foreignLanguages` is active and initialized)'
+              description: 'language of entity (available only if module `foreignLanguages` is active)'
               examples:
                 - cs
           $ref: '#/components/schemas/orderCreate'
@@ -65053,7 +65053,7 @@ components:
       properties:
         language:
           type: string
-          description: 'language of entity (available only if module `foreignLanguages` is active and initialized)'
+          description: 'language of entity (available only if module `foreignLanguages` is active)'
           examples:
             - cs
       allOf:
