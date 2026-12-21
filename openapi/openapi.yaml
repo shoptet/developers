@@ -16271,6 +16271,10 @@ paths:
                     errorCode: invalid-request-data
                     message: 'Input data for code ''0001'' is not correct. Invalid "purchasePriceVatRate" value. Code skipped.'
                     instance: '0001'
+                  -
+                    errorCode: invalid-request-data
+                    message: "Input data for code '0001' is not correct. Currency code must match the pricelist currency (EUR). Code skipped."
+                    instance: '0001'
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
@@ -16392,6 +16396,8 @@ paths:
 
         In order to change the currency of the prices, you will need to have the Currencies module (Cizí měny) activated on the customer's e-shop.
         Note that if you change the currency code of the price list, all prices will not be recalculated to the new currency; only the currency code will be changed.
+
+        On e-shops with multishop price lists, a price list other than the default one can have its own currency. `currencyCode`, if sent, must be that currency, otherwise the item is skipped with an `invalid-request-data` error. Without `currencyCode` a new price gets the price list's currency and an existing price keeps its own.
       tags:
         - 'Price lists'
       parameters:
@@ -16874,6 +16880,8 @@ paths:
         In order to change the currency of the prices, you will need to have the Currencies module activated on  the customer's e-shop.
 
         Note that if you change the currency code of the price list, all prices will not be recalculated to  the new currency; only the currency code will be changed.
+
+        On e-shops with multishop price lists, a price list other than the default one can have its own currency. `currencyCode`, if sent, must be that currency, otherwise the row is skipped and the job log reports "Currency code must match the pricelist currency.". Without `currencyCode` a new price gets the price list's currency and an existing price keeps its own.
       tags:
         - 'Price lists'
       parameters:
@@ -17609,6 +17617,10 @@ paths:
                     errorCode: invalid-request-data
                     message: 'Input data for code ''0001'' is not correct. Invalid "purchasePriceVatRate" value. Code skipped.'
                     instance: '0001'
+                  -
+                    errorCode: invalid-request-data
+                    message: "Input data for code '0001' is not correct. Currency code must match the pricelist currency (EUR). Code skipped."
+                    instance: '0001'
                 metadata:
                   requestId: 019c8c34-64f3-7328-af43-bf1e34fa39d7
         404:
@@ -17708,6 +17720,8 @@ paths:
 
         In order to change the currency of the prices, you will need to have the Currencies module (Cizí měny) activated on the customer's e-shop.
         Note that if you change the currency code of the price list, all prices will not be recalculated to the new currency; only the currency code will be changed.
+
+        On e-shops with multishop price lists, a price list other than the default one can have its own currency. `currencyCode`, if sent, must be that currency, otherwise the item is skipped with an `invalid-request-data` error. Without `currencyCode` a new price gets the price list's currency and an existing price keeps its own.
       tags:
         - 'Price list prices'
       parameters:
@@ -17869,6 +17883,8 @@ paths:
         In order to change the currency of the prices, you will need to have the Currencies module activated on the customer's e-shop.
 
         Note that if you change the currency code of the price list, all prices will not be recalculated to the new currency; only the currency code will be changed.
+
+        On e-shops with multishop price lists, a price list other than the default one can have its own currency. `currencyCode`, if sent, must be that currency, otherwise the row is skipped and the job log reports "Currency code must match the pricelist currency.". Without `currencyCode` a new price gets the price list's currency and an existing price keeps its own.
       tags:
         - 'Price list prices'
       parameters:
