@@ -2757,7 +2757,7 @@ paths:
                               - active
                           isSendingEnabled:
                             type: boolean
-                            description: "whether sending e-invoices through Shoptet is switched on; `true` by default, `false` when the merchant switched sending off or while the registration carries another tax ID than the e-shop's current one"
+                            description: "whether sending e-invoices through Shoptet is switched on; `true` by default, `false` when the merchant switched sending off, while the registration carries another tax ID than the e-shop's current one, and until the merchant finishes the onboarding in the administration (Dokončit)"
                             examples:
                               - true
                           participantId:
@@ -2834,7 +2834,7 @@ paths:
         peppol | The e-shop's registration for sending e-invoices through eFaktúra (Slovak e-invoicing over Peppol). Requires the module `peppol`: without it the request fails with `403` `missing-module`, while `include=allIncludeParameters` leaves the key out.
 
 
-        **E-invoices through eFaktúra (`include=peppol`).** Shoptet sends a document as an e-invoice automatically only when `peppol.participantId` is set and `peppol.isSendingEnabled` is `true`. A document issued otherwise is never sent later by Shoptet on its own: the merchant can only send it by hand from the document detail in the administration. Documents created by hand in the administration are not sent automatically either. If your integration sends such a document through its own access point and the merchant later sends it by hand, the buyer receives it twice. Without the module `peppol` the e-shop does not send e-invoices through Shoptet. `peppol.state` alone does not answer it: Shoptet can already send before it reads `active`, for example in `awaitingEmailConfirmation` once eFaktúra lets the e-shop send.
+        **E-invoices through eFaktúra (`include=peppol`).** Shoptet sends a document as an e-invoice automatically only when `peppol.participantId` is set and `peppol.isSendingEnabled` is `true`. A document issued otherwise is never sent later by Shoptet on its own: the merchant can only send it by hand from the document detail in the administration. Documents created by hand in the administration are not sent automatically either. If your integration sends such a document through its own access point and the merchant later sends it by hand, the buyer receives it twice. Without the module `peppol` the e-shop does not send e-invoices through Shoptet. `peppol.state` alone does not answer it: an e-shop reads `active` as soon as eFaktúra lets it send, but Shoptet sends only once the merchant finishes the onboarding in the administration (Dokončit); until then `peppol.isSendingEnabled` is `false`.
 
 
         Limit: the reverse does not hold. An e-shop can read a `participantId` with `isSendingEnabled: true` while Shoptet sends nothing: while eFaktúra does not let it send yet (`state` tells how far the registration got), when it is not a Slovak VAT payer, or with the module `nav` or `isdoc` active.
